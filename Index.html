@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KP Master Gurukul — Case Studies</title>
+  <style>
+    :root { --bg:#f4f6fb; --card:#fff; --line:#cbd5e1; --ink:#0f172a; --muted:#475569; --navy:#0f172a; --blue:#1d4ed8; --teal:#0f766e; --soft:#f0fdfa; --warn:#991b1b; --ok:#166534; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin:0; padding:18px; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1200px; margin:0 auto; display:grid; gap:16px; }
+    .hero { background:linear-gradient(135deg, var(--navy), var(--blue)); color:#fff; padding:18px 22px; border-radius:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:10px; }
+    label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); font-weight:600; }
+    input, select, button { padding:9px 11px; border-radius:8px; border:1px solid var(--line); font-size:14px; color:var(--ink); background:#fff; }
+    button.primary { background:var(--blue); color:#fff; border:none; font-weight:700; cursor:pointer; }
+    button.sec { background:#334155; color:#fff; border:none; font-weight:600; cursor:pointer; }
+    button.case { background:#0f766e; color:#fff; border:none; font-weight:700; cursor:pointer; }
+    .case-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; padding:10px 12px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; }
+    .mode-tabs { display:flex; gap:8px; }
+    .mode-tabs button { padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff; font-weight:700; cursor:pointer; }
+    .mode-tabs button.active { background:#fff; color:var(--navy); }
+    .verdict-box { border-left:5px solid var(--teal); background:var(--soft); padding:14px 16px; border-radius:0 10px 10px 0; }
+    .badge { display:inline-block; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; background:#dcfce7; color:var(--ok); }
+    .badge.no { background:#fee2e2; color:var(--warn); }
+    .steps { display:grid; gap:10px; margin-top:12px; }
+    .step { border:1px solid #e2e8f0; background:#f8fafc; border-radius:10px; padding:12px 14px; font-size:13.5px; line-height:1.6; }
+    .ref { font-size:11.5px; color:var(--blue); font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border-bottom:1px solid #e2e8f0; padding:7px 6px; text-align:left; vertical-align:top; }
+    .hide { display:none; }
+    code { background:#e2e8f0; padding:1px 5px; border-radius:4px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h2 style="margin:0;">KP Master Gurukul — ক্যালকুলেটিভ ও প্রেডিক্টিভ স্টুডিও</h2>
+      <div style="font-size:13px; opacity:.9;">Reader (I–VI) সূত্র + ৩টি কেস-স্টাডি প্রিসেট (বিবাহ, চাকরি, বিদেশ যাত্রা)</div>
+    </div>
+    <div class="mode-tabs">
+      <button id="mNatal" class="active" onclick="setMode('natal')">Natal (জন্মছক)</button>
+      <button id="mHorary" onclick="setMode('horary')">Horary (১–২৪৯)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="case-bar">
+      <strong style="font-size:13px; color:#0f766e;">কেস-স্টাডি প্রিসেট:</strong>
+      <button class="case" onclick="loadCase('marriage')">১. বিবাহ (Reader IV)</button>
+      <button class="case" onclick="loadCase('career')">২. চাকরি (Reader III)</button>
+      <button class="case" onclick="loadCase('foreign')">৩. বিদেশ যাত্রা (Reader III/V)</button>
+      <span id="caseNote" style="font-size:12.5px; color:#334155;"></span>
+    </div>
+
+    <div id="natalInputs" class="grid">
+      <label>জন্ম তারিখ <input id="dob" type="date" value="1993-04-10" /></label>
+      <label>জন্ম সময় (IST) <input id="tob" type="time" value="10:30" /></label>
+      <label>অক্ষাংশ (°N) <input id="lat" type="number" step="0.01" value="22.57" /></label>
+      <label>দ্রাঘিমাংশ (°E) <input id="lon" type="number" step="0.01" value="88.36" /></label>
+    </div>
+    <div id="horaryInputs" class="grid hide">
+      <label>প্রশ্নের তারিখ <input id="hDate" type="date" value="2026-12-23" /></label>
+      <label>প্রশ্নের সময় (IST) <input id="hTime" type="time" value="16:27" /></label>
+      <label>হোরারি নম্বর (১–২৪৯) <input id="hNum" type="number" min="1" max="249" value="108" /></label>
+      <label>স্থান <input type="text" value="Kolkata (22.57°N, 88.36°E)" disabled /></label>
+    </div>
+
+    <div class="grid" style="margin-top:10px;">
+      <label>প্রসঙ্গ / প্রশ্ন <select id="topic"></select></label>
+      <label>মহাদশা (MD) <select id="md"></select></label>
+      <label>ভুক্তি (AD) <select id="ad"></select></label>
+      <label>অন্তরা (PD) <select id="pd"></select></label>
+      <label>গোচর (Transit) সহায়ক? <select id="transitOk"><option value="yes">হ্যাঁ — গোচর অনুকূল</option><option value="no">না — গোচর বিপক্ষে/বিলম্বে</option></select></label>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+      <button class="primary" onclick="runGurukul()">মাস্টার বিশ্লেষণ চালান</button>
+      <button class="sec" onclick="toggleEdit()">ডিগ্রি এডিট (Ephemeris Match)</button>
+    </div>
+    <div id="editPanel" class="grid hide" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;">১. ক্যালকুলেটিভ পার্ট (Reader I, II & VI)</h3>
+    <div id="calcSummary" class="step"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 id="predHeading" style="margin:0;">২. প্রেডিক্টিভ পার্ট — কেন হবে বা কেন হলো?</h3>
+      <span id="predBadge" class="badge"></span>
+    </div>
+    <div class="verdict-box" style="margin-top:10px;">
+      <div id="predSummary" style="font-size:15px; line-height:1.65; font-weight:600;"></div>
+    </div>
+    <div class="steps" id="analysisSteps"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;">৩. ১২ ভাবের CSL, Sub-Sub ও 1–4 Significators</h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>ভাব</th><th>কাস্প</th><th>Star</th><th>Sub (CSL)</th><th>Sub-Sub</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th></tr></thead>
+        <tbody id="cuspTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const LORDS = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"];
+const PLANETS = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
+const DASHA = [7,20,6,10,7,18,16,19,17];
+const SIGN_LORD = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
+const NAK_SPAN = 360 / 27;
+
+const TOPICS = [
+  { id:"career", label:"কর্ম ও চাকরি (Reader III)", primary:10, support:6, pos:[2,6,10,11], neg:[5,8,12], ref:"Reader III — Profession & Service" },
+  { id:"marriage", label:"বিবাহ ও দাম্পত্য (Reader IV)", primary:7, support:2, pos:[2,7,11], neg:[1,6,10,12], ref:"Reader IV — Marriage & Married Life" },
+  { id:"children", label:"সন্তান লাভ (Reader IV)", primary:5, support:2, pos:[2,5,11], neg:[1,4,10], ref:"Reader IV — Progeny" },
+  { id:"property", label:"বাড়ি, জমি ও সম্পত্তি (Reader III)", primary:4, support:11, pos:[4,11,12], neg:[3,8], ref:"Reader III — House & Property" },
+  { id:"foreign", label:"বিদেশ যাত্রা ও বসবাস (Reader III/V)", primary:9, support:12, pos:[3,9,12], neg:[4], ref:"Reader III & V — Foreign Travel" },
+  { id:"health", label:"স্বাস্থ্য ও আরোগ্য (Reader II/III)", primary:1, support:11, pos:[1,5,11], neg:[6,8,12], ref:"Reader II & III — Health/Disease" },
+  { id:"wealth", label:"অর্থ, সঞ্চয় ও লাভ (Reader II/III)", primary:2, support:11, pos:[2,6,10,11], neg:[8,12], ref:"Reader II & III — Finance" }
+];
+
+const CASES = {
+  marriage: {
+    note: "কেস ১: বিবাহ — Horary #71, Venus/Jupiter/Moon দশা, অনুকূল গোচর",
+    mode: "horary", hNum: 71, hDate: "2026-12-23", hTime: "16:27",
+    topic: "marriage", md: "Venus", ad: "Jupiter", pd: "Moon", transitOk: "yes"
+  },
+  career: {
+    note: "কেস ২: চাকরি — Natal (1993-04-10, 10:30), Jupiter/Saturn/Mercury দশা",
+    mode: "natal", dob: "1993-04-10", tob: "10:30", lon: 88.36,
+    topic: "career", md: "Jupiter", ad: "Saturn", pd: "Mercury", transitOk: "yes"
+  },
+  foreign: {
+    note: "কেস ৩: বিদেশ যাত্রা — Horary #194, Rahu/Jupiter/Mercury, গোচর বিলম্বিত",
+    mode: "horary", hNum: 194, hDate: "2026-12-23", hTime: "16:27",
+    topic: "foreign", md: "Rahu", ad: "Jupiter", pd: "Mercury", transitOk: "no"
+  }
+};
+
+const norm = d => ((d % 360) + 360) % 360;
+let mode = "natal", customDegs = null;
+
+function init() {
+  topic.innerHTML = TOPICS.map(t => `<option value="${t.id}">${t.label}</option>`).join("");
+  ["md","ad","pd"].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.innerHTML = LORDS.map(l => `<option value="${l}">${l}</option>`).join("");
+    el.selectedIndex = [6,7,8][i];
+  });
+  loadCase("career");
+}
+
+function loadCase(key) {
+  const c = CASES[key];
+  if (!c) return;
+  customDegs = null;
+  setMode(c.mode);
+  if (c.mode === "horary") {
+    hNum.value = c.hNum; hDate.value = c.hDate; hTime.value = c.hTime;
+  } else {
+    dob.value = c.dob; tob.value = c.tob; lon.value = c.lon;
+  }
+  topic.value = c.topic;
+  md.value = c.md; ad.value = c.ad; pd.value = c.pd;
+  transitOk.value = c.transitOk;
+  caseNote.textContent = c.note;
+  runGurukul();
+}
+
+function setMode(m) {
+  mode = m;
+  mNatal.classList.toggle("active", m === "natal");
+  mHorary.classList.toggle("active", m === "horary");
+  natalInputs.classList.toggle("hide", m !== "natal");
+  horaryInputs.classList.toggle("hide", m !== "horary");
+  customDegs = null;
+  runGurukul();
+}
+
+function toJD(y, m, d, utcHour) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y/100), B = 2 - A + Math.floor(A/4);
+  return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + utcHour/24 + B - 1524.5;
+}
+
+function kpChain(deg) {
+  const d = norm(deg), sIdx = Math.floor(d/30), nIdx = Math.floor(d/NAK_SPAN), starIdx = nIdx % 9;
+  const nakStart = nIdx * NAK_SPAN, off = d - nakStart;
+  let acc = 0, subIdx = starIdx, subSpan = NAK_SPAN * (DASHA[starIdx]/120), subStart = nakStart;
+  for (let i=0;i<9;i++){ const idx=(starIdx+i)%9, span=NAK_SPAN*(DASHA[idx]/120); if(off<acc+span-1e-12||i===8){subIdx=idx;subSpan=span;subStart=nakStart+acc;break;} acc+=span; }
+  const offSub = d - subStart;
+  let sAcc = 0, subSubIdx = subIdx;
+  for (let i=0;i<9;i++){ const idx=(subIdx+i)%9, span=subSpan*(DASHA[idx]/120); if(offSub<sAcc+span-1e-12||i===8){subSubIdx=idx;break;} sAcc+=span; }
+  return { deg:d, signLord:SIGN_LORD[sIdx], star:LORDS[starIdx], sub:LORDS[subIdx], subSub:LORDS[subSubIdx] };
+}
+
+function getChartData() {
+  const dateStr = mode === "horary" ? hDate.value : dob.value;
+  const timeStr = mode === "horary" ? hTime.value : tob.value;
+  const [y,m,d] = dateStr.split("-").map(Number);
+  const [hh,mm] = timeStr.split(":").map(Number);
+  const utcHour = (hh + mm/60) - 5.5;
+  const jd = toJD(y, m, d, utcHour);
+  const days = jd - 2451545.0;
+  const aya = 23.85 + (days / 365.25) * (50.29 / 3600);
+
+  if (customDegs) return { jd, aya, lagna: customDegs.lagna, cusps: customDegs.cusps, planets: customDegs.planets };
+
+  const lagna = mode === "horary"
+    ? norm(((Math.min(249, Math.max(1, parseInt(hNum.value,10)||1)) - 1) / 249) * 360)
+    : norm(18 + days * 0.9856 + (+lon.value - 88.36) * 0.2);
+
+  const cusps = Array.from({length:12}, (_,i) => norm(lagna + i*30));
+  const offsets = { Sun:0, Moon:54, Mars:122, Mercury:18, Jupiter:235, Venus:38, Saturn:318, Rahu:170, Ketu:350 };
+  const planets = Object.fromEntries(PLANETS.map(p => [p, norm(lagna + offsets[p] + (days*0.15)%30)]));
+  return { jd, aya, lagna, cusps, planets };
+}
+
+function toggleEdit() {
+  editPanel.classList.toggle("hide");
+  if (editPanel.classList.contains("hide")) return;
+  const data = getChartData();
+  editPanel.innerHTML =
+    `<label>Lagna (°)<input id="ed_lagna" type="number" step="0.01" value="${data.lagna.toFixed(2)}"></label>` +
+    PLANETS.map(p => `<label>${p} (°)<input data-p="${p}" type="number" step="0.01" value="${data.planets[p].toFixed(2)}"></label>`).join("") +
+    `<div style="display:flex;align-items:flex-end;"><button class="primary" onclick="saveEdit()">ডিগ্রি সেভ</button></div>`;
+}
+
+function saveEdit() {
+  const lagna = norm(parseFloat(ed_lagna.value) || 0);
+  const cusps = Array.from({length:12}, (_,i) => norm(lagna + i*30));
+  const planets = {};
+  document.querySelectorAll("#editPanel input[data-p]").forEach(inp => planets[inp.dataset.p] = norm(parseFloat(inp.value)||0));
+  customDegs = { lagna, cusps, planets };
+  runGurukul();
+}
+
+function runGurukul() {
+  const t = TOPICS.find(x => x.id === topic.value) || TOPICS[0];
+  const data = getChartData();
+  const cuspInfos = data.cusps.map((deg, i) => ({ h:i+1, ...kpChain(deg) }));
+  const planetInfos = PLANETS.map(p => {
+    const deg = norm(data.planets[p]);
+    const house = Math.floor(norm(deg - data.lagna) / 30) + 1;
+    return { planet:p, house, ...kpChain(deg) };
+  });
+
+  const rahu = planetInfos.find(x => x.planet === "Rahu");
+  const ketu = planetInfos.find(x => x.planet === "Ketu");
+  const agents = { Rahu: rahu.star, Ketu: ketu.star };
+
+  const pHouses = Object.fromEntries(PLANETS.map(p => [p, new Set()]));
+  const rows = cuspInfos.map(c => {
+    const h = c.h;
+    const L1 = planetInfos.filter(p => p.star === c.star).map(p => p.planet);
+    const L2 = planetInfos.filter(p => p.house === h).map(p => p.planet);
+    const L3 = planetInfos.filter(p => p.star === c.signLord).map(p => p.planet);
+    const L4 = [c.signLord];
+    [...L1,...L2,...L3,...L4].forEach(p => pHouses[p].add(h));
+    return { h, c, L1, L2, L3, L4 };
+  });
+
+  cuspTable.innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>H${r.h}</strong></td><td>${r.c.deg.toFixed(2)}°</td><td>${r.c.star}</td>
+      <td><strong>${r.c.sub}</strong></td><td>${r.c.subSub}</td>
+      <td>${r.L1.join(", ")||"—"}</td><td>${r.L2.join(", ")||"—"}</td>
+      <td>${r.L3.join(", ")||"—"}</td><td>${r.L4.join(", ")}</td>
+    </tr>
+  `).join("");
+
+  const lagnaInfo = kpChain(data.lagna);
+  const moonInfo = planetInfos.find(x => x.planet === "Moon");
+  const dayNames = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
+  const dayLord = dayNames[Math.floor(data.jd + 1.5) % 7];
+  const rp = Array.from(new Set([lagnaInfo.signLord, lagnaInfo.star, moonInfo.signLord, moonInfo.star, dayLord]));
+
+  calcSummary.innerHTML =
+    `<strong>JD:</strong> <code>${data.jd.toFixed(4)}</code> | <strong>Ayanamsa:</strong> <code>${data.aya.toFixed(2)}°</code> | ` +
+    `<strong>Rahu Agent:</strong> ${agents.Rahu} | <strong>Ketu Agent:</strong> ${agents.Ketu} | <strong>RP:</strong> ${rp.join(", ")}`;
+
+  const primary = rows[t.primary - 1];
+  const csl = primary.c.sub;
+  const effHouses = lord => {
+    const s = new Set(pHouses[lord] || []);
+    if (agents[lord]) (pHouses[agents[lord]] || []).forEach(h => s.add(h));
+    return Array.from(s).sort((a,b)=>a-b);
+  };
+  const cslHs = effHouses(csl);
+  const cslPos = cslHs.filter(h => t.pos.includes(h));
+  const cslNeg = cslHs.filter(h => t.neg.includes(h));
+
+  const dasha = [md.value, ad.value, pd.value];
+  const dashaHs = Array.from(new Set(dasha.flatMap(effHouses))).sort((a,b)=>a-b);
+  const dPos = dashaHs.filter(h => t.pos.includes(h));
+  const dNeg = dashaHs.filter(h => t.neg.includes(h));
+  const transitOkVal = transitOk.value === "yes";
+
+  const ok = cslPos.length > 0 && dPos.length >= 2 && transitOkVal && cslNeg.length <= dPos.length;
+  predHeading.textContent = `${t.label} — কেন হবে বা কেন হলো?`;
+  predBadge.textContent = ok ? "অনুকূল (PROMISE + TIMING)" : "বাধা / বিলম্ব বা শর্তসাপেক্ষ";
+  predBadge.className = "badge" + (ok ? "" : " no");
+  predSummary.textContent = ok
+    ? `প্রধান ভাব H${t.primary}-এর CSL (${csl}) এবং দশা-ভুক্তি-অন্তরা (${dasha.join("→")}) একসাথে সহায়ক ভাব [${t.pos.join(",")}] সক্রিয় করছে; গোচরও অনুকূলে থাকায় ঘটনা ঘটার ভিত্তি জোরালো।`
+    : `চূড়ান্ত ফল আটকাতে বা বিলম্বিত করতে পারে: CSL (${csl}) বা দশা-স্তরে প্রতিবন্ধক ভাব [${t.neg.join(",")}] অথবা গোচরের অসঙ্গতি কাজ করছে।`;
+
+  analysisSteps.innerHTML = `
+    <div class="step">
+      <div class="ref">${t.ref} — ধাপ ১: প্রতিশ্রুতি (Promise / CSL)</div>
+      <code>H${t.primary}</code> কাস্পের CSL হলো <strong>${csl}</strong> (Sub-Sub: <strong>${primary.c.subSub}</strong>)। কার্যকর ভাব = <code>[${cslHs.join(", ")}]</code>। সহায়ক মিল = <code>[${cslPos.join(", ")||"—"}]</code>, প্রতিবন্ধক মিল = <code>[${cslNeg.join(", ")||"—"}]</code>।
+    </div>
+    <div class="step">
+      <div class="ref">Reader V — ধাপ ২: দশা-ভুক্তি-অন্তরা ও গোচর (Timing)</div>
+      <strong>${dasha.join(" → ")}</strong>-এর কার্যকর ভাব = <code>[${dashaHs.join(", ")}]</code>। সহায়ক মিল = <code>[${dPos.join(", ")||"—"}]</code>, প্রতিবন্ধক মিল = <code>[${dNeg.join(", ")||"—"}]</code>। গোচর: <strong>${transitOkVal ? "অনুকূল" : "প্রতিকূল/বিলম্বিত"}</strong>।
+    </div>
+    <div class="step">
+      <div class="ref">Reader VI — ধাপ ৩: RP ও Agent যাচাই</div>
+      Rahu/Ketu Agent: <code>${agents.Rahu}</code> ও <code>${agents.Ketu}</code>। মুহূর্তের RP: <code>${rp.join(", ")}</code>।
+    </div>
+  `;
+}
+
+init();
+</script>
+</body>
+</html>
